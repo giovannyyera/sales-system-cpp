@@ -245,7 +245,7 @@ void registrarItens(ItemVenda itens[], int &contItens, int tamItens, Produto pro
 
 void registrarVenda(Venda vendas[], int &contVendas, int tamVendas, ItemVenda itens[], int &contItens, int tamItens, Cliente cli[], int contCli, Vendedor vendedores[], int contVend, Produto produtos[], int contProd) {
     if (contVendas >= tamVendas) {
-        cout << "Limite de vendas atingido" << endl;
+        cout << "Limite atingido" << endl;
     }
 
     int codVenda, codCli, codVendedor, pos, codProd, qtd, posProd;;
@@ -311,5 +311,8 @@ void consultarProduto(Produto produtos[], int contProd) {
         cout << "Produto com codigo: " << cod << " nao encontrado." << endl;
     }
 }
+
+
+
     
 
