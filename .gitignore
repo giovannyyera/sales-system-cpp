@@ -1,3 +1,5 @@
 .DS_Store
 *.out
 sistema_vendas
+output/
+*.dSYM/

@@ -253,7 +253,7 @@ void registrarItens(ItemVenda itens[], int &contItens, int tamItens, Produto pro
 }
 
 void registrarVenda(Venda vendas[], int &contVendas, int tamVendas, ItemVenda itens[], int &contItens, int tamItens, Cliente cli[], int contCli, Vendedor vendedores[], int contVend, Produto produtos[], int contProd) {
-    int codVenda, codCli, codVendedor, pos, posVenda;
+    int codVenda, codCli, codVendedor, pos;
     string data;
     bool codExiste = false;
 
