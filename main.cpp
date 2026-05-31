@@ -9,25 +9,6 @@ using namespace std;
 #include "venda.h"
 #include "item-venda.h"
 
-void lerCategoria(Categoria categorias[], int &cont, int tamMax) {
-    if (cont < tamMax) {
-        int cod;
-        string desc;
-
-        cout << "\nCadastro de Categoria" << endl;
-        cout << "Codigo: ";
-        cin >> cod;
-        cin.ignore();
-        cout << "Descricao: ";
-        getline(cin, desc);
-
-        categorias[cont] = Categoria(cod, desc);
-        cont++;
-    } else {
-        cout << "Limite de categorias atingido." << endl;
-    }
-}
-
 int buscaCategoria(Categoria categorias[], int total, int codProcurado) {
     int i = 0;
     int f = total -1;
@@ -46,6 +27,49 @@ int buscaCategoria(Categoria categorias[], int total, int codProcurado) {
     }
 }
 
+void lerCategoria(Categoria categorias[], int &cont, int tamMax) {
+    if (cont < tamMax) {
+        int cod;
+        string desc;
+
+        cout << "\nCadastro de Categoria" << endl;
+        cout << "Codigo: ";
+        cin >> cod;
+        if (buscaCategoria(categorias, cont, cod) != -1) {
+            cout << "Codigo ja cadastrado" << endl;
+        } else {
+        cin.ignore();
+        cout << "Descricao: ";
+        getline(cin, desc);
+
+        categorias[cont] = Categoria(cod, desc);
+        cont++;
+        cout << "Categoria cadastrada." << endl;
+        }
+    } else {
+        cout << "Limite de categorias atingido." << endl;
+    }
+}
+
+int buscaProduto(Produto prod[], int total, int codProcurado) {
+    int i = 0;
+    int f = total - 1;
+    int m = (i + f) / 2;
+    
+    for (; f >= i && codProcurado != prod[m].codigo; m = (i + f) / 2) {
+        if (codProcurado > prod[m].codigo)
+            i = m + 1;
+        else 
+            f = m - 1;
+    }
+
+    if (total > 0 && codProcurado == prod[m].codigo) {
+        return m;
+    } else {
+        return -1;
+    }
+}
+
 void lerProduto(Produto produtos[], int &cont, int tamMax, Categoria categorias[], int contCat) {
     if (cont < tamMax) {
         int cod, cod_cat, quant_estoque, estoque_min, estoque_max, pos_cat;
@@ -55,6 +79,9 @@ void lerProduto(Produto produtos[], int &cont, int tamMax, Categoria categorias[
         cout << "\nCadastro de produto" << endl;
         cout << "Codigo: ";
         cin >> cod;
+        if (buscaProduto(produtos, cont, cod) != -1) {
+            cout << "Codigo ja cadastrado" << endl;
+        } else {
         cin.ignore();
         cout << "Descricao: ";
         getline(cin, desc); 
@@ -81,6 +108,7 @@ void lerProduto(Produto produtos[], int &cont, int tamMax, Categoria categorias[
         produtos[cont] = Produto(cod, desc, cod_cat, quant_estoque, estoque_min, estoque_max, preco_unit);
         cont++;
         cout << "Produto cadastrado. " << endl;
+     }
     } else {
         cout << "Limite de produtos atingido." << endl;
     }
@@ -180,25 +208,6 @@ void lerVendedor(Vendedor vendedores[], int &cont, int tamMax) {
     }
 }
 
-int buscaProduto(Produto prod[], int total, int codProcurado) {
-    int i = 0;
-    int f = total - 1;
-    int m = (i + f) / 2;
-    
-    for (; f >= i && codProcurado != prod[m].codigo; m = (i + f) / 2) {
-        if (codProcurado > prod[m].codigo)
-            i = m + 1;
-        else 
-            f = m - 1;
-    }
-
-    if (total > 0 && codProcurado == prod[m].codigo) {
-        return m;
-    } else {
-        return -1;
-    }
-}
-
 void registrarItens(ItemVenda itens[], int &contItens, int tamItens, Produto produtos[], int contProd, int codVenda) {
     int codProd, qtd, posProd;
     char continuar;
@@ -212,7 +221,7 @@ void registrarItens(ItemVenda itens[], int &contItens, int tamItens, Produto pro
                 posProd = buscaProduto(produtos, contProd, codProd);
 
                 if(posProd != -1) {
-                    cout << "Produto: " << produtos[posProd].descricao;
+                    cout << "Produto: " << produtos[posProd].descricao << endl;
                     cout << "Preco unitario: R$ " << produtos[posProd].preco_unitario << endl;
                 } else {
                     cout << "Produto nao encontrado" << endl;
@@ -244,18 +253,28 @@ void registrarItens(ItemVenda itens[], int &contItens, int tamItens, Produto pro
 }
 
 void registrarVenda(Venda vendas[], int &contVendas, int tamVendas, ItemVenda itens[], int &contItens, int tamItens, Cliente cli[], int contCli, Vendedor vendedores[], int contVend, Produto produtos[], int contProd) {
+    int codVenda, codCli, codVendedor, pos, posVenda;
+    string data;
+    bool codExiste = false;
+
     if (contVendas >= tamVendas) {
         cout << "Limite atingido" << endl;
+        return;
     }
-
-    int codVenda, codCli, codVendedor, pos, codProd, qtd, posProd;;
-    string data;
-    char continuar;
 
     cout << "Registro de venda" << endl;
     cout << "Codigo da venda: " << endl;
     cin >> codVenda;
-    do {
+    for (int i = 0; i < contVendas; i++) {
+        if (vendas[i].codigo == codVenda) {
+        codExiste = true;
+        break;
+        }
+    }
+    if (codExiste) {
+        cout << "Codigo ja cadastrado" << endl;
+    } else {
+        do {
         cout << "Codigo do cliente: ";
         cin >> codCli;
         pos = buscaCliente(cli, contCli, codCli);
@@ -264,26 +283,27 @@ void registrarVenda(Venda vendas[], int &contVendas, int tamVendas, ItemVenda it
         } else {
             cout << "Cliente não encontrado." << endl;
         }
-    } while (pos == -1);
-    do {
-        cout << "Codigo do vendedor: " << endl;
-        cin >> codVendedor;
-        pos = buscaVendedor(vendedores, contVend, codVendedor);
-        if (pos != -1) {
-            cout << "Vendedor encontrado: " << vendedores[pos].nome << endl;
-        } else {
-            cout << "Vendedor nao encontrado";
-        }
-     } while (pos == -1);
+        } while (pos == -1);
+            do {
+                cout << "Codigo do vendedor: " << endl;
+                cin >> codVendedor;
+                pos = buscaVendedor(vendedores, contVend, codVendedor);
+                if (pos != -1) {
+                    cout << "Vendedor encontrado: " << vendedores[pos].nome << endl;
+                } else {
+                    cout << "Vendedor nao encontrado" << endl;
+                }
+            } while (pos == -1);
 
-        cout << "Data: ";
-        cin >> data;
+    cout << "Data: ";
+    cin >> data;
 
-        vendas[contVendas] = Venda(codVenda, codCli, codVendedor, data);
-        contVendas++;
+    vendas[contVendas] = Venda(codVenda, codCli, codVendedor, data);
+    contVendas++;
 
-        registrarItens(itens, contItens, tamItens, produtos, contProd, codVenda);
-        cout << "Venda finalizada" << endl;
+    registrarItens(itens, contItens, tamItens, produtos, contProd, codVenda);
+    cout << "Venda finalizada" << endl;
+    }
 }
 
 void consultarProduto(Produto produtos[], int contProd) {
@@ -308,8 +328,157 @@ void consultarProduto(Produto produtos[], int contProd) {
         valorTotal = produtos[pos].quant_estoque * produtos[pos].preco_unitario;
         cout << "Valor total em estoque: " << valorTotal << endl;
     } else {
-        cout << "Produto com codigo: " << cod << " nao encontrado." << endl;
+        cout << "Produto com codigo " << cod << " nao encontrado." << endl;
     }
+}
+
+void reposicao(Produto produtos[], int contProd) {
+    float valorTotalGasto = 0.0, valorCompra = 0.0;
+    bool reposicao = false;
+    int qtdComprar = 0;
+
+    cout << "\nReposicao de estoque" << endl;
+    for (int i = 0; i < contProd; i++) {
+        if  (produtos[i].quant_estoque < produtos[i].estoque_minimo) {
+            reposicao = true;
+            qtdComprar = produtos[i].estoque_maximo - produtos[i].quant_estoque;
+            valorCompra = qtdComprar * produtos[i].preco_unitario;
+            valorTotalGasto += valorCompra;
+
+            cout << "\nCodigo: " << produtos[i].codigo << endl;
+            cout << "Descricao: " << produtos[i].descricao << endl;
+            cout << "Quantidade em estoque: " << produtos[i].quant_estoque << endl;
+            cout << "Estoque maximo: " << produtos[i].estoque_maximo << endl;
+            cout << "Quantidade a comprar: " << qtdComprar << endl;
+            cout << "Valor da compra: R$ " << valorCompra << endl;
+        }
+    }
+    if (reposicao) {
+        cout << "\nTotal gasto para reposicao: R$ " << valorTotalGasto << endl;
+    } else {
+        cout << "\n Nenhum prod precisa de resposicao" << endl;
+    }
+}
+
+void faturamento(Venda vendas[], int contVendas, ItemVenda itens[], int contItens, Produto produtos[], int contProd) {
+    float valorTotal = 0.0, totalVenda, valorItem = 0.0;
+    int codVendaAtual = 0, posProd;
+
+    cout << "\nFaturamento: " << endl;
+    if (contVendas == 0) {
+        cout << "Nenhumaa vnda realizada" << endl;
+        return;
+    }
+
+    for (int i = 0; i < contVendas; i++) {
+        totalVenda = 0.0;
+        codVendaAtual = vendas[i].codigo;
+        for (int j = 0; j < contItens; j++) {
+            if (itens[j].codigo_venda == codVendaAtual) {
+                posProd = buscaProduto(produtos, contProd, itens[j].codigo_produto);
+                if (posProd != -1) {
+                    valorItem = itens[j].quantidade * produtos[posProd].preco_unitario;
+                    totalVenda += valorItem;
+                }
+            }
+        }
+        cout << "Cod venda: " << codVendaAtual << endl;
+        cout << "Cod Cliente: " << vendas[i].codigo_cliente << endl;
+        cout << "Valor venda: " << totalVenda << endl;
+        valorTotal += totalVenda;
+    }
+    cout << "Valor total faturado: R$ " << valorTotal << endl;
+}
+
+void excluirCliente(Cliente clientes[], int &contCli) {
+    int cod, pos;
+
+    if (contCli == 0) {
+        cout << "Nenhum cliente cadastrado" << endl;
+        return;
+    }
+
+    cout << "Digite o codigo do cliente para ser excluido: ";
+    cin >> cod;
+
+    pos = buscaCliente(clientes, contCli, cod);
+
+    if (pos != -1) {
+        cout << "Cliente encontrado: " << clientes[pos].nome << endl;
+        for (int i = pos; i < contCli -1; i++) {
+            clientes[i] = clientes[i + 1];
+        }
+        contCli--;
+        cout << "Cliente excluido" << endl; 
+    } else {
+        cout << "Cliente com codigo " << cod << " nao encontrado" << endl;
+    }
+}
+
+int main() {
+    const int max = 10;
+    const int max_itens = 20;
+    
+    Categoria categorias[max];
+    Produto produtos[max];
+    Cliente clientes[max];
+    Vendedor vendedores[max];
+    Venda vendas[max];
+    ItemVenda itens[max_itens];
+
+    int contCat = 0, contProd = 0, contCli = 0, contVend = 0, contVendas = 0, contItens = 0, opcao = 0;
+
+    do {
+        cout << "\nMenu de opcoes" << endl;
+        cout << "1. Cadastrar categoria" << endl;
+        cout << "2. Cadastrar produto" << endl;
+        cout << "3. Cadastrar cliente" << endl;
+        cout << "4. Cadastrar vendedor" << endl;
+        cout << "5. Registrar venda" << endl;
+        cout << "6. Consultar prod" << endl;
+        cout << "7. Reposicao de estoque" << endl;
+        cout << "8. Faturamento" << endl;
+        cout << "9. Excluir cliente" << endl;
+        cout << "0. Sair" << endl;
+        cout << "Escolha uma opcao: ";
+        cin >> opcao;
+
+        switch(opcao) {
+            case 1:
+                lerCategoria(categorias, contCat, max);
+                break;
+            case 2:
+                lerProduto(produtos, contProd, max, categorias, contCat);
+                break;
+            case 3:
+                lerCliente(clientes, contCli, max);
+                break;
+            case 4:
+                lerVendedor(vendedores, contVend, max);
+                break;
+            case 5:
+                registrarVenda(vendas, contVendas, max, itens, contItens, max_itens, clientes, contCli, vendedores, contVend, produtos, contProd);
+                break;
+            case 6:
+                consultarProduto(produtos, contProd);
+                break;
+            case 7:
+                reposicao(produtos, contProd);
+                break;
+            case 8:
+                faturamento(vendas, contVendas, itens, contItens, produtos, contProd);
+                break;
+            case 9:
+                excluirCliente(clientes, contCli);
+                break;
+            case 0:
+                cout << "Encerrando programa" << endl;
+                break;
+            default:
+                cout << "Opcao invalida" << endl;
+            }
+        } while (opcao != 0);
+    return 0;
 }
 
 
