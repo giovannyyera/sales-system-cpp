@@ -16,7 +16,7 @@ struct ItemVenda {
 ItemVenda::ItemVenda() {
     this->codigo_venda = 0;
     this->codigo_produto = 0;
-    this-> quantidade = 0;
+    this->quantidade = 0;
 }
 
 ItemVenda::ItemVenda(int codigo_venda, int codigo_produto, int quantidade) {

@@ -29,12 +29,18 @@ int buscaCategoria(Categoria categorias[], int total, int codProcurado) {
 
 void lerCategoria(Categoria categorias[], int &cont, int tamMax) {
     if (cont < tamMax) {
-        int cod;
+        int cod, posInserir;
         string desc;
 
         cout << "\nCadastro de Categoria" << endl;
-        cout << "Codigo: ";
-        cin >> cod;
+        do {
+            cout << "Codigo: ";
+            cin >> cod;
+            if (cod <= 0) {
+                cout << "Codigo deve ser maior que zero." << endl;
+            }
+        } while (cod <= 0);
+
         if (buscaCategoria(categorias, cont, cod) != -1) {
             cout << "Codigo ja cadastrado" << endl;
         } else {
@@ -42,7 +48,13 @@ void lerCategoria(Categoria categorias[], int &cont, int tamMax) {
         cout << "Descricao: ";
         getline(cin, desc);
 
-        categorias[cont] = Categoria(cod, desc);
+        posInserir = cont;
+        while (posInserir > 0 && categorias[posInserir - 1].codigo > cod) {
+           categorias[posInserir] = categorias[posInserir - 1];
+           posInserir--;
+        }
+
+        categorias[posInserir] = Categoria(cod, desc);
         cont++;
         cout << "Categoria cadastrada." << endl;
         }
@@ -72,13 +84,20 @@ int buscaProduto(Produto prod[], int total, int codProcurado) {
 
 void lerProduto(Produto produtos[], int &cont, int tamMax, Categoria categorias[], int contCat) {
     if (cont < tamMax) {
-        int cod, cod_cat, quant_estoque, estoque_min, estoque_max, pos_cat;
+        int cod, cod_cat, quant_estoque, estoque_min, estoque_max, pos_cat, posInserir;
         string desc;
         float preco_unit;
 
         cout << "\nCadastro de produto" << endl;
-        cout << "Codigo: ";
-        cin >> cod;
+
+        do {
+            cout << "Codigo: ";
+            cin >> cod;
+            if (cod <= 0) {
+                cout << "Codigo deve ser maior que zero." << endl;
+            }
+        } while (cod <= 0);
+        
         if (buscaProduto(produtos, cont, cod) != -1) {
             cout << "Codigo ja cadastrado" << endl;
         } else {
@@ -96,16 +115,41 @@ void lerProduto(Produto produtos[], int &cont, int tamMax, Categoria categorias[
             }
         } while (pos_cat == -1);
         
-        cout << "Quantidade em estoque: ";
-        cin >> quant_estoque;
-        cout << "Estoque minimo: ";
-        cin >> estoque_min;
-        cout << "Estoque maximo: ";
-        cin >> estoque_max;
-        cout << "Preco unitario: ";
-        cin >> preco_unit;
+        do {
+            cout << "Quantidade em estoque: ";
+            cin >> quant_estoque;
+            if (quant_estoque < 0) {
+                cout << "Quantidade em estoque deve ser maior que zero" << endl;
+            }
+        } while (quant_estoque < 0);
+        do {
+            cout << "Estoque minimo: ";
+            cin >> estoque_min;
+            if (estoque_min < 0) {
+                cout << "Estoque minimo deve ser maior que zero" << endl;
+            }
+        } while (estoque_min < 0);
+        do {
+            cout << "Estoque maximo: ";
+            cin >> estoque_max;
+            if (estoque_max < estoque_min) {
+                cout << "Estoque maximo deve ser maior que o estoque minimo" << endl;
+            }
+        } while (estoque_max < estoque_min);
+        do {
+            cout << "Preco unitario: ";
+            cin >> preco_unit;
+            if (preco_unit <= 0) {
+                cout << "Preco unitario deve ser maior que zero" << endl;
+            }
+        } while (preco_unit <= 0);
 
-        produtos[cont] = Produto(cod, desc, cod_cat, quant_estoque, estoque_min, estoque_max, preco_unit);
+        posInserir = cont;
+        while (posInserir > 0 && produtos[posInserir - 1].codigo > cod) {
+            produtos[posInserir] = produtos[posInserir - 1];
+            posInserir--;
+        }
+        produtos[posInserir] = Produto(cod, desc, cod_cat, quant_estoque, estoque_min, estoque_max, preco_unit);
         cont++;
         cout << "Produto cadastrado. " << endl;
      }
@@ -135,12 +179,18 @@ int buscaCliente(Cliente cli[], int total, int codProcurado) {
 
 void lerCliente(Cliente clientes[], int &cont, int tamMax) {
     if (cont < tamMax) {
-        int cod;
+        int cod, posInserir;
         string nome, end, tel;
 
         cout << "\nCadastro de cliente" << endl;
-        cout << "Codigo: ";
-        cin >> cod;
+
+        do{
+            cout << "Codigo: ";
+            cin >> cod;
+            if (cod <= 0) {
+                cout << "Codigo deve ser maior que zero" << endl;
+            }
+        } while (cod <= 0);
 
         if(buscaCliente(clientes, cont, cod) != -1) {
             cout << "Codigo ja cadastrado." << endl;
@@ -153,7 +203,13 @@ void lerCliente(Cliente clientes[], int &cont, int tamMax) {
             cout << "Telefone: ";
             getline(cin, tel);
 
-            clientes[cont] = Cliente(cod, nome, end, tel);
+            posInserir = cont;
+            while (posInserir > 0 && clientes[posInserir - 1].codigo > cod) {
+                clientes[posInserir] = clientes[posInserir - 1];
+                posInserir--;
+            }
+
+            clientes[posInserir] = Cliente(cod, nome, end, tel);
             cont++;
             cout << "Cliente cadastrado. " << endl;
         }
@@ -182,13 +238,19 @@ int buscaVendedor(Vendedor vend[], int total, int codProcurado) {
 }
 
 void lerVendedor(Vendedor vendedores[], int &cont, int tamMax) {
-    int cod;
+    int cod, posInserir;
     string nome, tel;
     
     if(cont < tamMax) {
         cout << "\nCadastro de vendedor" << endl;
-        cout << "Codigo: ";
-        cin >> cod;
+
+        do {
+            cout << "Codigo: ";
+            cin >> cod;
+            if (cod <= 0) {
+                cout << "Codigo deve ser maior que zero" << endl;
+            }
+        } while (cod <= 0);
 
         if(buscaVendedor(vendedores, cont, cod) != -1) {
             cout << "Codigo ja cadastrado." << endl;
@@ -199,7 +261,13 @@ void lerVendedor(Vendedor vendedores[], int &cont, int tamMax) {
             cout << "Telefone: ";
             getline(cin, tel);
 
-            vendedores[cont] = Vendedor(cod, nome, tel);
+            posInserir = cont;
+            while (posInserir > 0 && vendedores[posInserir - 1].codigo > cod) {
+                vendedores[posInserir] = vendedores[posInserir - 1];
+                posInserir--;
+            }
+
+            vendedores[posInserir] = Vendedor(cod, nome, tel);
             cont++;
             cout << "Vendedor cadastrado." << endl;
         }
@@ -208,9 +276,10 @@ void lerVendedor(Vendedor vendedores[], int &cont, int tamMax) {
     }
 }
 
-void registrarItens(ItemVenda itens[], int &contItens, int tamItens, Produto produtos[], int contProd, int codVenda) {
+float registrarItens(ItemVenda itens[], int &contItens, int tamItens, Produto produtos[], int contProd, int codVenda) {
     int codProd, qtd, posProd;
     char continuar;
+    float valorTotal = 0.0;
 
     do {
         if (contItens < tamItens) {
@@ -238,6 +307,7 @@ void registrarItens(ItemVenda itens[], int &contItens, int tamItens, Produto pro
             } while (qtd > produtos[posProd].quant_estoque || qtd <= 0);
 
             produtos[posProd].quant_estoque -= qtd;
+            valorTotal += qtd * produtos[posProd].preco_unitario;
 
             itens[contItens] = ItemVenda(codVenda, codProd, qtd);
             contItens++;
@@ -250,21 +320,33 @@ void registrarItens(ItemVenda itens[], int &contItens, int tamItens, Produto pro
             continuar = 'n';
         }
     } while (continuar == 's');
+    return valorTotal;
 }
 
 void registrarVenda(Venda vendas[], int &contVendas, int tamVendas, ItemVenda itens[], int &contItens, int tamItens, Cliente cli[], int contCli, Vendedor vendedores[], int contVend, Produto produtos[], int contProd) {
     int codVenda, codCli, codVendedor, pos;
     string data;
     bool codExiste = false;
+    float totalVenda;
 
     if (contVendas >= tamVendas) {
         cout << "Limite atingido" << endl;
         return;
     }
 
+    if (contProd == 0) {
+        cout << "Nao existe produtos cadastrados" << endl;
+        return;
+    }
+    
     cout << "Registro de venda" << endl;
-    cout << "Codigo da venda: " << endl;
-    cin >> codVenda;
+    do {
+        cout << "Codigo da venda: " << endl;
+        cin >> codVenda;
+        if (codVenda <= 0) {
+            cout << "Codigo deve ser maior que zero" << endl;
+        }
+    } while (codVenda <= 0);
     for (int i = 0; i < contVendas; i++) {
         if (vendas[i].codigo == codVenda) {
         codExiste = true;
@@ -301,7 +383,9 @@ void registrarVenda(Venda vendas[], int &contVendas, int tamVendas, ItemVenda it
     vendas[contVendas] = Venda(codVenda, codCli, codVendedor, data);
     contVendas++;
 
-    registrarItens(itens, contItens, tamItens, produtos, contProd, codVenda);
+    totalVenda = registrarItens(itens, contItens, tamItens, produtos, contProd, codVenda);
+    cout << "Total da venda: R$ " << totalVenda << endl;
+    
     cout << "Venda finalizada" << endl;
     }
 }
@@ -311,8 +395,13 @@ void consultarProduto(Produto produtos[], int contProd) {
     float valorTotal;
 
     cout << "\nConsulta de produto" << endl;
-    cout << "Digite o codigo do produto: ";
-    cin >> cod;
+    do {
+        cout << "Digite o codigo do produto: ";
+        cin >> cod;
+        if (cod <= 0) {
+            cout << "Codigo deve ser maior que zero" << endl;
+        }
+    } while (cod <= 0);
 
     pos = buscaProduto(produtos, contProd, cod);
 
@@ -398,8 +487,13 @@ void excluirCliente(Cliente clientes[], int &contCli) {
         return;
     }
 
-    cout << "Digite o codigo do cliente para ser excluido: ";
-    cin >> cod;
+    do {
+        cout << "Digite o codigo do cliente para ser excluido: ";
+        cin >> cod;
+        if (cod <= 0) {
+            cout << "Codigo deve ser maior que zero" << endl;
+        }
+    } while (cod <= 0);
 
     pos = buscaCliente(clientes, contCli, cod);
 
